@@ -18,3 +18,5 @@ WeatherNow is a city weather dashboard built using HTML, CSS and JavaScript.
 
 ## Internship
 SkillMe - Full Stack Web Development
+## Project Status
+Week 1 - Static weather dashboard completed.
