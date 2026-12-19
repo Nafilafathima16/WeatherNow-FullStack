@@ -110,3 +110,12 @@ input:focus {
     border: 2px solid #2563eb;
     box-shadow: 0 0 8px #93c5fd;
 }
+.forecast {
+    text-align: center;
+    background-color: #d6ebff;
+    border: 2px solid steelblue;
+    border-radius: 20px;
+    padding: 25px;
+    margin: 25px auto;
+    width: 85%;
+}
