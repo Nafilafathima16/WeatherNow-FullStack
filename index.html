@@ -15,87 +15,34 @@
 
 <section class="search-section">
 
-    <form>
+    <form id="search-form">
         <label for="city">Enter City Name</label>
 
         <input type="text" id="city"
-               placeholder="Enter city name" required>
+       placeholder="Enter city name">
 
         <button type="submit">Search</button>
     </form>
+    <p id="error-message"></p>
 
 </section>
 <section class="current-weather">
 
     <h2>Current Weather</h2>
+    <button id="unit-toggle">°C / °F</button>
 
-    <h3>Coimbatore</h3>
-
-    <p class="current-temp">30°C</p>
-
-    <p>☀️ Sunny</p>
-
-    <p>💧 Humidity: 65%</p>
-
-    <p>💨 Wind Speed: 12 km/h</p>
+    <h3 id="city-name">Coimbatore</h3>
+    <p class="current-temp" id="temperature">30°C</p>
+    <p id="condition">☀️ Sunny</p>
+   <p id="humidity">💧 Humidity: 65%</p>
+ <p id="wind-speed">💨 Wind Speed: 12 km/h</p>
 
 </section>
 <section class="forecast">
 
     <h2>7-Day Forecast</h2>
 
-    <div class="forecast-container">
-
-        <div class="forecast-card">
-            <h3>Monday</h3>
-            <p>☀️</p>
-            <p>Max: 32°C</p>
-            <p>Min: 24°C</p>
-        </div>
-
-        <div class="forecast-card">
-            <h3>Tuesday</h3>
-            <p>☁️</p>
-            <p>Max: 30°C</p>
-            <p>Min: 23°C</p>
-        </div>
-
-        <div class="forecast-card">
-            <h3>Wednesday</h3>
-            <p>🌧️</p>
-            <p>Max: 28°C</p>
-            <p>Min: 22°C</p>
-        </div>
-
-        <div class="forecast-card">
-            <h3>Thursday</h3>
-            <p>⛅</p>
-            <p>Max: 31°C</p>
-            <p>Min: 24°C</p>
-        </div>
-
-        <div class="forecast-card">
-            <h3>Friday</h3>
-            <p>☀️</p>
-            <p>Max: 33°C</p>
-            <p>Min: 25°C</p>
-        </div>
-
-        <div class="forecast-card">
-            <h3>Saturday</h3>
-            <p>☁️</p>
-            <p>Max: 29°C</p>
-            <p>Min: 23°C</p>
-        </div>
-
-        <div class="forecast-card">
-            <h3>Sunday</h3>
-            <p>🌧️</p>
-            <p>Max: 27°C</p>
-            <p>Min: 21°C</p>
-        </div>
-
-    </div>
+    <div class="forecast-container"></div>
 
 </section>
 
