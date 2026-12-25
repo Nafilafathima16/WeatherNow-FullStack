@@ -1,117 +1,197 @@
-const sampleWeather = {
-    current: {
-        city: "Coimbatore",
-        temperature: 30,
-        condition: "Sunny",
-        humidity: 65,
-        windSpeed: 12
-    },
-    daily: [
-        { day: "Monday", emoji: "☀️", max: 32, min: 24 },
-        { day: "Tuesday", emoji: "☁️", max: 30, min: 23 },
-        { day: "Wednesday", emoji: "🌧️", max: 28, min: 22 },
-        { day: "Thursday", emoji: "⛅", max: 31, min: 24 },
-        { day: "Friday", emoji: "☀️", max: 33, min: 25 },
-        { day: "Saturday", emoji: "☁️", max: 29, min: 23 },
-        { day: "Sunday", emoji: "🌧️", max: 27, min: 21 }
-    ]
-};
+function getWeatherEmoji(code) {
+    if (code === 0) {
+        return "☀️";
+    } else if (code <= 2) {
+        return "⛅";
+    } else if (code === 3) {
+        return "☁️";
+    } else if (code >= 51 && code <= 67) {
+        return "🌧️";
+    } else if (code >= 71 && code <= 77) {
+        return "❄️";
+    } else if (code >= 80 && code <= 82) {
+        return "🌧️";
+    } else if (code >= 95) {
+        return "⛈️";
+    } else {
+        return "🌤️";
+    }
+}
+
+async function getCoordinates(city) {
+    const url = "https://geocoding-api.open-meteo.com/v1/search?name="
+        + encodeURIComponent(city) + "&count=1";
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error("Network error");
+    }
+
+    const data = await response.json();
+
+    if (!data.results || data.results.length === 0) {
+        return null;
+    }
+
+    return data.results[0];
+}
+
+async function getWeather(lat, lon) {
+    const url = "https://api.open-meteo.com/v1/forecast"
+        + "?latitude=" + lat
+        + "&longitude=" + lon
+        + "&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m"
+        + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
+        + "&timezone=auto";
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error("Network error");
+    }
+
+    const data = await response.json();
+
+    return data;
+}
+
+const searchForm = document.getElementById("search-form");
+const cityInput = document.getElementById("city");
 const cityName = document.getElementById("city-name");
 const temperature = document.getElementById("temperature");
 const condition = document.getElementById("condition");
 const humidity = document.getElementById("humidity");
 const windSpeed = document.getElementById("wind-speed");
-function getWeatherEmoji(condition) {
-    if (condition === "Sunny") {
-        return "☀️";
-    } else if (condition === "Cloudy") {
-        return "☁️";
-    } else if (condition === "Rainy") {
-        return "🌧️";
-    } else {
-        return "⛅";
-    }
-}
-function renderCurrent(data) {
-    cityName.textContent = data.city;
-    temperature.textContent = data.temperature + "°C";
-    condition.textContent = getWeatherEmoji(data.condition) + " " + data.condition;
-    humidity.textContent = "💧 Humidity: " + data.humidity + "%";
-    windSpeed.textContent = "💨 Wind Speed: " + data.windSpeed + " km/h";
-}
-
-renderCurrent(sampleWeather.current);
-const forecastContainer = document.querySelector(".forecast-container");
-function renderForecast(days) {
-days.forEach(function (day) {
-    const card = document.createElement("div");
-
-    card.classList.add("forecast-card");
-
-    card.innerHTML = `
-        <h3>${day.day}</h3>
-        <p>${day.emoji}</p>
-        <p>Max: ${day.max}°C</p>
-        <p>Min: ${day.min}°C</p>
-    `;
-
-    forecastContainer.appendChild(card);
-});
-}
-
-renderForecast(sampleWeather.daily);
-function toFahrenheit(c) {
-    return (c * 9 / 5) + 32;
-}
+const errorMessage = document.getElementById("error-message");
 const unitToggle = document.getElementById("unit-toggle");
+const forecastContainer = document.querySelector(".forecast-container");
 
 let isCelsius = true;
+let lastWeatherData = null;
 
-unitToggle.addEventListener("click", function () {
+function displayWeather(city, data) {
+    cityName.textContent = city;
+
+    let temp = data.current.temperature_2m;
+
     if (isCelsius) {
-        let fahrenheit = toFahrenheit(sampleWeather.current.temperature);
-        temperature.textContent = fahrenheit + "°F";
-        isCelsius = false;
+        temperature.textContent = temp + "°C";
     } else {
-        temperature.textContent = sampleWeather.current.temperature + "°C";
-        isCelsius = true;
+        temperature.textContent =
+            (temp * 9/5 + 32).toFixed(1) + "°F";
     }
-    updateForecastUnit();
-});
-function updateForecastUnit() {
-    const cards = document.querySelectorAll(".forecast-card");
 
-    cards.forEach(function (card, index) {
-        const day = sampleWeather.daily[index];
-        const temp = card.querySelectorAll("p");
+    condition.textContent =
+        getWeatherEmoji(data.current.weather_code);
 
-        if (isCelsius) {
-            temp[1].textContent = "Max: " + day.max + "°C";
-            temp[2].textContent = "Min: " + day.min + "°C";
-        } else {
-            temp[1].textContent = "Max: " + toFahrenheit(day.max) + "°F";
-            temp[2].textContent = "Min: " + toFahrenheit(day.min) + "°F";
-        }
-    });
+    humidity.textContent =
+        "Humidity: " + data.current.relative_humidity_2m + "%";
+
+    windSpeed.textContent =
+        "Wind Speed: " + data.current.wind_speed_10m + " km/h";
 }
-const searchForm = document.getElementById("search-form");
-const cityInput = document.getElementById("city");
-const errorMessage = document.getElementById("error-message");
+function displayForecast(data) {
+    forecastContainer.innerHTML = "";
 
-searchForm.addEventListener("submit", function (event) {
+    for (let i = 0; i < 7; i++) {
+        const date = data.daily.time[i];
+
+        const day = new Date(date + "T00:00:00")
+            .toLocaleDateString("en-US", {
+                weekday: "long"
+            });
+
+        let max = data.daily.temperature_2m_max[i];
+        let min = data.daily.temperature_2m_min[i];
+        const emoji = getWeatherEmoji(data.daily.weather_code[i]);
+        const unit = isCelsius ? "°C" : "°F";
+
+        if (!isCelsius) {
+            max = (max * 9/5 + 32).toFixed(1);
+            min = (min * 9/5 + 32).toFixed(1);
+        }
+
+        forecastContainer.innerHTML += `
+            <div class="forecast-card">
+                <h3>${day}</h3>
+                <p>${date}</p>
+                <p class="forecast-emoji">${emoji}</p>
+                <p>Max: ${max}${unit}</p>
+                <p>Min: ${min}${unit}</p>
+            </div>
+        `;
+    }
+}
+
+searchForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
-    const searchedCity = cityInput.value.trim();
+    const city = cityInput.value.trim();
+    errorMessage.textContent = "";
 
-    if (searchedCity === "") {
-        errorMessage.textContent = "Please enter a city name";
+    if (city === "") {
+        errorMessage.textContent = "Enter a city name";
         return;
     }
 
-    errorMessage.textContent = "";
-    renderCurrent({ ...sampleWeather.current, city: searchedCity });
-});
-cityInput.addEventListener("input", function () {
-    errorMessage.textContent = "";
+    try {
+        errorMessage.textContent = "Loading...";
+
+        const location = await getCoordinates(city);
+
+        if (!location) {
+            errorMessage.textContent = "City not found";
+            return;
+        }
+
+        const data = await getWeather(
+            location.latitude, location.longitude
+        );
+
+        lastWeatherData = data;
+
+        displayWeather(location.name, data);
+        displayForecast(data);
+
+        errorMessage.textContent = "";
+    } catch (error) {
+        errorMessage.textContent = "Unable to load weather. Try again.";
+    }
 });
 
+unitToggle.addEventListener("click", function () {
+    if (!lastWeatherData) {
+        return;
+    }
+
+    isCelsius = !isCelsius;
+
+    displayWeather(cityName.textContent, lastWeatherData);
+    displayForecast(lastWeatherData);
+});
+
+async function loadDefaultWeather() {
+    try {
+        errorMessage.textContent = "Loading...";
+
+        const location = await getCoordinates("Coimbatore");
+
+        if (location) {
+            const data = await getWeather(
+                location.latitude, location.longitude
+            );
+
+            lastWeatherData = data;
+
+            displayWeather(location.name, data);
+            displayForecast(data);
+        }
+
+        errorMessage.textContent = "";
+    } catch (error) {
+        errorMessage.textContent = "Unable to load weather.";
+    }
+}
+
+loadDefaultWeather();
