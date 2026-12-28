@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WeatherNow</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -12,39 +13,58 @@
         <p>Your Daily Weather Companion</p>
     </header>
 
-<section class="search-section">
+    <section class="search-section">
 
-    <form id="search-form">
-        <label for="city">Enter City Name</label>
+        <form id="search-form">
+            <label for="city">Enter City Name</label>
 
-        <input type="text" id="city"
-       placeholder="Enter city name">
+            <input type="text" id="city"
+                   placeholder="Enter city name">
 
-        <button type="submit">Search</button>
-    </form>
-    <p id="error-message"></p>
+            <button type="submit">Search</button>
+        </form>
 
-</section>
-<section class="current-weather">
+        <p id="error-message"></p>
 
-    <h2>Current Weather</h2>
-    <button id="unit-toggle">°C / °F</button>
+    </section>
 
-    <h3 id="city-name">Coimbatore</h3>
-    <p class="current-temp" id="temperature">30°C</p>
-    <p id="condition">☀️ Sunny</p>
-   <p id="humidity">💧 Humidity: 65%</p>
- <p id="wind-speed">💨 Wind Speed: 12 km/h</p>
+    <section class="current-weather">
 
-</section>
-<section class="forecast">
+        <h2>Current Weather</h2>
 
-    <h2>7-Day Forecast</h2>
+        <button id="unit-toggle">°C / °F</button>
 
-    <div class="forecast-container"></div>
+        <h3 id="city-name">Coimbatore</h3>
 
-</section>
+        <button id="save-city">⭐ Save City</button>
+
+        <p class="current-temp" id="temperature">30°C</p>
+
+        <p id="condition">☀️ Sunny</p>
+
+        <p id="humidity">💧 Humidity: 65%</p>
+
+        <p id="wind-speed">💨 Wind Speed: 12 km/h</p>
+
+    </section>
+
+    <section class="saved-cities">
+
+        <h2>Saved Cities</h2>
+
+        <div id="saved-cities-list"></div>
+
+    </section>
+
+    <section class="forecast">
+
+        <h2>7-Day Forecast</h2>
+
+        <div class="forecast-container"></div>
+
+    </section>
 
     <script src="script.js"></script>
+
 </body>
 </html>

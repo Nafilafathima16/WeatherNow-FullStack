@@ -149,3 +149,49 @@ input:focus {
     font-size: 24px;
     margin: 8px 0;
 }
+.saved-cities {
+    text-align: center;
+    background-color: #d6ebff;
+    border: 2px solid steelblue;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 25px auto;
+    width: 85%;
+}
+
+#saved-cities-list {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.city-chip {
+    display: inline-flex;
+    gap: 5px;
+    background-color: white;
+    border: 1px solid steelblue;
+    border-radius: 20px;
+    padding: 5px;
+}
+
+.city-chip button,
+#save-city {
+    background-color: #1565c0;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+.city-chip button:hover,
+#save-city:hover {
+    background-color: #0d47a1;
+}
+
+.city-chip button:focus-visible,
+#save-city:focus-visible {
+    outline: 3px solid #17365d;
+    outline-offset: 2px;
+}

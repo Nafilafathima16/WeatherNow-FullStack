@@ -69,3 +69,23 @@ Week 1 - Static weather dashboard completed.
 
 ### Project Status
 Week 3 - Live Weather API integration completed.
+## Week 4 – Saved Cities & Deployment
+
+### Features
+- Save favorite cities
+- Remove saved cities
+- Prevent duplicate cities
+- Store saved cities using LocalStorage
+- Remember last searched city
+- Remember Celsius and Fahrenheit unit
+- Responsive design
+- Keyboard accessibility
+
+### Testing
+- Saved cities persistence – Passed
+- Duplicate prevention – Passed
+- Remove city – Passed
+- Unit toggle – Passed
+- Last searched city – Passed
+- Responsive layout – Passed
+- Keyboard navigation – Passed

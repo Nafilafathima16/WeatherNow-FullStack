@@ -51,9 +51,7 @@ async function getWeather(lat, lon) {
         throw new Error("Network error");
     }
 
-    const data = await response.json();
-
-    return data;
+    return await response.json();
 }
 
 const searchForm = document.getElementById("search-form");
@@ -67,9 +65,31 @@ const errorMessage = document.getElementById("error-message");
 const unitToggle = document.getElementById("unit-toggle");
 const forecastContainer = document.querySelector(".forecast-container");
 
+// Week 4 elements
+const saveCityButton = document.getElementById("save-city");
+const savedCitiesList = document.getElementById("saved-cities-list");
+
 let isCelsius = true;
 let lastWeatherData = null;
+let currentCity = null;
+let savedCities = [];
 
+// Read data from localStorage
+function readStorage(key, fallback) {
+    try {
+        return JSON.parse(localStorage.getItem(key)) ?? fallback;
+    } catch (error) {
+        return fallback;
+    }
+}
+
+// Load saved preferences
+const storedCities = readStorage("savedCities", []);
+savedCities = Array.isArray(storedCities) ? storedCities : [];
+
+isCelsius = readStorage("isCelsius", true) !== false;
+
+// Display current weather
 function displayWeather(city, data) {
     cityName.textContent = city;
 
@@ -91,6 +111,8 @@ function displayWeather(city, data) {
     windSpeed.textContent =
         "Wind Speed: " + data.current.wind_speed_10m + " km/h";
 }
+
+// Display 7-day forecast
 function displayForecast(data) {
     forecastContainer.innerHTML = "";
 
@@ -104,6 +126,7 @@ function displayForecast(data) {
 
         let max = data.daily.temperature_2m_max[i];
         let min = data.daily.temperature_2m_min[i];
+
         const emoji = getWeatherEmoji(data.daily.weather_code[i]);
         const unit = isCelsius ? "°C" : "°F";
 
@@ -124,7 +147,109 @@ function displayForecast(data) {
     }
 }
 
-searchForm.addEventListener("submit", async function (event) {
+// Compare cities using coordinates
+function sameCity(a, b) {
+    return a.latitude === b.latitude &&
+           a.longitude === b.longitude;
+}
+
+// Display saved city chips
+function displaySavedCities() {
+    savedCitiesList.innerHTML = "";
+
+    if (savedCities.length === 0) {
+        savedCitiesList.textContent = "No saved cities yet.";
+        return;
+    }
+
+    savedCities.forEach(function(city, index) {
+        const chip = document.createElement("div");
+        chip.className = "city-chip";
+
+        const cityButton = document.createElement("button");
+        cityButton.textContent = city.name;
+        cityButton.type = "button";
+
+        cityButton.addEventListener("click", function() {
+            loadCityWeather(city);
+        });
+
+        const removeButton = document.createElement("button");
+        removeButton.textContent = "×";
+        removeButton.type = "button";
+        removeButton.setAttribute("aria-label", "Remove " + city.name);
+
+        removeButton.addEventListener("click", function() {
+            savedCities.splice(index, 1);
+
+            localStorage.setItem(
+                "savedCities", JSON.stringify(savedCities)
+            );
+
+            displaySavedCities();
+        });
+
+        chip.appendChild(cityButton);
+        chip.appendChild(removeButton);
+        savedCitiesList.appendChild(chip);
+    });
+}
+
+// Save current city
+saveCityButton.addEventListener("click", function() {
+    if (!currentCity) {
+        return;
+    }
+
+    const exists = savedCities.some(function(city) {
+        return sameCity(city, currentCity);
+    });
+
+    if (exists) {
+        errorMessage.textContent = "City already saved!";
+        return;
+    }
+
+    savedCities.push(currentCity);
+
+    localStorage.setItem(
+        "savedCities", JSON.stringify(savedCities)
+    );
+
+    displaySavedCities();
+
+    errorMessage.textContent = "City saved successfully!";
+});
+
+// Load weather using stored coordinates
+async function loadCityWeather(city) {
+    try {
+        errorMessage.textContent = "Loading...";
+
+        const data = await getWeather(
+            city.latitude, city.longitude
+        );
+
+        currentCity = city;
+        lastWeatherData = data;
+
+        displayWeather(city.name, data);
+        displayForecast(data);
+
+        localStorage.setItem(
+            "lastCity", JSON.stringify(city)
+        );
+
+        errorMessage.textContent = "";
+
+    } catch (error) {
+        errorMessage.textContent =
+            "Unable to load weather. Try again.";
+    }
+}
+
+// City search
+searchForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const city = cityInput.value.trim();
@@ -145,50 +270,61 @@ searchForm.addEventListener("submit", async function (event) {
             return;
         }
 
-        const data = await getWeather(
-            location.latitude, location.longitude
-        );
+        const cityData = {
+            name: location.name,
+            latitude: location.latitude,
+            longitude: location.longitude
+        };
 
-        lastWeatherData = data;
+        await loadCityWeather(cityData);
 
-        displayWeather(location.name, data);
-        displayForecast(data);
-
-        errorMessage.textContent = "";
     } catch (error) {
-        errorMessage.textContent = "Unable to load weather. Try again.";
+        errorMessage.textContent =
+            "Unable to load weather. Try again.";
     }
 });
 
-unitToggle.addEventListener("click", function () {
+// Celsius and Fahrenheit toggle
+unitToggle.addEventListener("click", function() {
     if (!lastWeatherData) {
         return;
     }
 
     isCelsius = !isCelsius;
 
-    displayWeather(cityName.textContent, lastWeatherData);
+    localStorage.setItem("isCelsius", JSON.stringify(isCelsius));
+
+    displayWeather(currentCity.name, lastWeatherData);
     displayForecast(lastWeatherData);
 });
 
+// Load last city or default city
 async function loadDefaultWeather() {
+    displaySavedCities();
+
+    const lastCity = readStorage("lastCity", null);
+
+    if (lastCity && lastCity.name &&
+        Number.isFinite(lastCity.latitude) &&
+        Number.isFinite(lastCity.longitude)) {
+
+        await loadCityWeather(lastCity);
+        return;
+    }
+
     try {
         errorMessage.textContent = "Loading...";
 
         const location = await getCoordinates("Coimbatore");
 
         if (location) {
-            const data = await getWeather(
-                location.latitude, location.longitude
-            );
-
-            lastWeatherData = data;
-
-            displayWeather(location.name, data);
-            displayForecast(data);
+            await loadCityWeather({
+                name: location.name,
+                latitude: location.latitude,
+                longitude: location.longitude
+            });
         }
 
-        errorMessage.textContent = "";
     } catch (error) {
         errorMessage.textContent = "Unable to load weather.";
     }
